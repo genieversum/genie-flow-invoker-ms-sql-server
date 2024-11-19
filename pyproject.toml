@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.package-dir]
+genie_flow_invoker = "src/genie_flow_invoker"
+
+[project]
+name = "genie_flow_invoker_ms_sql_server"
+authors = [
+    { name = "Willem van Asperen", email = "willem.van.asperen@paconsulting.com"}
+]
+description = "Genie Flow Invoker MS SQL Server"
+readme = "README.md"
+requires-python = "~=3.11.0"
+classifiers=[
+    'Programming Language :: Python :: 3',
+    'License :: OSI Approved :: MIT License',
+    'Operating System :: OS Independent',
+]
+dependencies=[
+    "loguru~=0.7.2",
+    "genie-flow-invoker~=0.6.0",
+    "backoff~=2.2.1",
+    "pymssql~=2.3.1",
+]
+dynamic = ["version"]
+
+[project.scripts]
+
+[project.optional-dependencies]
+test = [
+    "pytest",
+    "pytest-docker",
+]
