@@ -6,51 +6,29 @@ This invoker package includes interfaces to Microsoft SQL Server.
 
 
 ## Server Configuration
+Configuring these invokers involves specifying the server name, username and password. Since
+these invokers use `pymssql` to interface with the MS SQL Server, information about the
+database connection can be [found here](https://pymssql.readthedocs.io/en/stable/pymssql_examples.html#basic-features-strict-db-api-compliance)
+
 
 ## Limiting return values
 To prevent these invokers from flooding the system, it is important to limit the number of
-records that are returned. There are two ways of doing this: put an absolute cap on the total
-number of records returned, or use a form of 'pagination' where only a limited number of
-records is returned and the flow can return to the same query to obtain the next 'page' of
-records.
+records that are returned. We need to put an absolute cap on the total number of records 
+returned.
 
 ### Absolute number of rows
 By specifying the attribute `top`, only the specified number of records will be returned.
 A default can be specified with the configuration of the invoker.
 
-If no `top` has been specified, these invokers will automatically start paginating the results.
-That means, in practice, that if a total of 100 records needs to be returned in one go,
-one would have to specify `top` to be 100. In that case, no pagination is applied.
+If no `top` has been specified, all records will be returned
 
-### Pagination
-The size of a page defaults to 24, but this can be set between 1 (a single record) to 1000
-(1000 records) in one page, in the `meta.yaml` file.
-
-Pagination is active by default, when no `top` has been specified. If `top` has been specified
-one can switch on pagination by specifying `page_size`.
+> BEWARE: retrieving all data from a very large table will break your agent - it will run
+> out of memory.
 
 ## Return values
 Records are returned as JSON objects with a key for every column and their accompanying value.
 
-If pagination is active, the return values will be put inside a `Page` object. Something 
-like:
-
-```json
-{
-  "page": 1,
-  "results": [
-    {
-      "col1": "value",
-    }
-  ],
-  "last_page": true
-}
-
-```
-Which would indicate a page with number 1, one records in the results and an indicator showing
-that this is the final page in the results.
-
-Without pagination, the return value would look like:
+Return value would look like:
 
 ```json
 {
@@ -74,9 +52,6 @@ This invoker retrieves records from an existing table.
 
 An optional sort order can be given, where the fields to sort by (ascending or descending)
 can be specified.
-
-Besides the `top` and `page_size` attributes, this invoker has one optional configuration
-element:
 
 `sort_order`
 : The order in which records should be returned is specified by a list of column names.
@@ -107,7 +82,7 @@ updated. If not, a new record is created.
 
 When an update happens (so a record already exists with the same primary key), one can suffice
 with only sending the columns that need to be updated - irrespective if columns have been
-defined as `NO NULL`. Only the columns stated will then be updated.
+defined as `NON NULL`. Only the columns stated will then be updated.
 
 ### storage feedback
 Feedback on whether the data is stored or is sent back as a dictionary of the following form:
@@ -126,11 +101,11 @@ be made because the specified primary key did not exist.
 
 The following results can be returned for the different strategies:
 
-| strategy | updated | missing | added |
-|----------|---------|---------|-------|
-| insert   |         |         | *     |
-| update   | *       | *       |       |
-| upsert   | *       |         | *     |
+| strategy | updated | missing | added | conflicting |
+|----------|---------|---------|-------|-------------|
+| insert   |         |         | *     | *           |
+| update   | *       | *       |       |             |
+| upsert   | *       |         | *     |             |
 
 ## Run SQL Query
 For generic SQL queries, this invoker will pass what-ever query is sent to it, to the SQL
