@@ -5,6 +5,7 @@ import pymssql
 
 
 StoreStrategyType = Literal["insert", "update", "upsert"]
+IndexedRecord = namedtuple("IndexedRecord", ["index", "record"])
 
 
 def quote_if_string(value: Any) -> Any:
@@ -117,18 +118,18 @@ class Storer:
     def _upsert(self, records: list[dict]) -> list[str]:
         update_results = self._update(records)
         records_to_insert = [
-            (record_index, record)
-            for record_index, record in enumerate(records)
-            if update_results[record_index] == "missing"
+            IndexedRecord(index=index, record=record)
+            for index, record in enumerate(records)
+            if update_results[index] == "missing"
         ]
-        if len(records_to_insert) == 0:
+        if not records_to_insert:
             return update_results
 
         insert_results = self._insert(
-            [indexed_record[1] for indexed_record in records_to_insert]
+            [indexed_record.record for indexed_record in records_to_insert]
         )
         for insert_index, insert_result in enumerate(insert_results):
-            original_index = records_to_insert[insert_index][0]
+            original_index = records_to_insert[insert_index].index
             update_results[original_index] = insert_result
         return update_results
 
