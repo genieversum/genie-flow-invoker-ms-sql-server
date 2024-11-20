@@ -1,7 +1,13 @@
+from dataclasses import Field
 from typing import Optional
 
+from pydantic import BaseModel
 import pymssql
 
+
+class RetrievedResults(BaseModel):
+    results: list[dict] = Field(default_factory=list)
+    error: Optional[str] = Field(None)
 
 class Retriever:
 
@@ -32,9 +38,19 @@ class Retriever:
 
         return f"SELECT {top} * FROM {self._table} {sort_order};"
 
-    def retrieve(self) -> list[dict]:
+    def retrieve(self) -> RetrievedResults:
         with self.conn.cursor(as_dict=True) as cursor:
-            cursor.execute(self._compile_query())
-            results = cursor.fetchall()
-
-        return results
+            try:
+                cursor.execute(self._compile_query())
+            except pymssql.Error as e:
+                return RetrievedResults(
+                    error=f"error {e.__class__.__name__}: {e.args}",
+                )
+            except pymssql.Warning as e:
+                return RetrievedResults(
+                    error=f"warning {e.__class__.__name__}: {e.args}",
+                )
+            else:
+                return RetrievedResults(
+                    results=cursor.fetchall(),
+                )
