@@ -3,6 +3,8 @@ from typing import Literal, Any
 
 import pymssql
 
+from .core import MSSqlServerManagerFactory
+
 
 StoreStrategyType = Literal["insert", "update", "upsert"]
 IndexedRecord = namedtuple("IndexedRecord", ["index", "record"])
@@ -29,15 +31,20 @@ class Storer:
         if strategy == "insert" and (primary_key is None or len(primary_key) == 0):
             raise ValueError("Primary key must be provided when strategy is update or upsert")
 
-        self.conn = pymssql.connect(server, username, password, database)
+        self._manager_factory = MSSqlServerManagerFactory(
+            server,
+            username,
+            password,
+            database,
+        )
         self._table = table
         self._strategy = strategy
         self._primary_key = primary_key
 
-    def _insert(self, records: list[dict]) -> list[str]:
+    def _insert(self, connection: pymssql.Connection, records: list[dict]) -> list[str]:
         results = []
 
-        with self.conn.cursor() as cursor:
+        with connection.cursor() as cursor:
             for record in records:
                 columns = record.keys()
                 column_names = ", ".join(columns)
@@ -82,10 +89,10 @@ class Storer:
         ]
         return " AND ".join(where)
 
-    def _update(self, records: list[dict]) -> list[str]:
+    def _update(self, connection: pymssql.Connection, records: list[dict]) -> list[str]:
         result = []
 
-        with self.conn.cursor() as cursor:
+        with connection.cursor() as cursor:
             for record in records:
                 missing_columns = self._check_missing_columns(record)
                 if len(missing_columns) > 0:
@@ -115,8 +122,8 @@ class Storer:
         self.conn.commit()
         return result
 
-    def _upsert(self, records: list[dict]) -> list[str]:
-        update_results = self._update(records)
+    def _upsert(self, connection: pymssql.Connection, records: list[dict]) -> list[str]:
+        update_results = self._update(connection, records)
         records_to_insert = [
             IndexedRecord(index=index, record=record)
             for index, record in enumerate(records)
@@ -126,6 +133,7 @@ class Storer:
             return update_results
 
         insert_results = self._insert(
+            connection,
             [indexed_record.record for indexed_record in records_to_insert]
         )
         for insert_index, insert_result in enumerate(insert_results):
@@ -137,12 +145,13 @@ class Storer:
         if len(records) == 0:
             return []
 
-        match self._strategy:
-            case "insert":
-                return self._insert(records)
-            case "update":
-                return self._update(records)
-            case "upsert":
-                return self._upsert(records)
-            case _:
-                raise ValueError("Strategy must be insert, update or upsert")
+        with self._manager_factory.create_manager() as connection:
+            match self._strategy:
+                case "insert":
+                    return self._insert(connection, records)
+                case "update":
+                    return self._update(connection, records)
+                case "upsert":
+                    return self._upsert(connection, records)
+                case _:
+                    raise ValueError("Strategy must be insert, update or upsert")
