@@ -3,7 +3,7 @@ from typing import Literal, Any
 
 import pymssql
 
-from .core import MSSqlServerManagerFactory
+from .manager import MSSqlServerManagerFactory
 
 
 StoreStrategyType = Literal["insert", "update", "upsert"]
@@ -119,7 +119,6 @@ class Storer:
                 else:
                     result.append("missing")
 
-        self.conn.commit()
         return result
 
     def _upsert(self, connection: pymssql.Connection, records: list[dict]) -> list[str]:
@@ -148,10 +147,13 @@ class Storer:
         with self._manager_factory.create_manager() as connection:
             match self._strategy:
                 case "insert":
-                    return self._insert(connection, records)
+                    results = self._insert(connection, records)
                 case "update":
-                    return self._update(connection, records)
+                    results = self._update(connection, records)
                 case "upsert":
-                    return self._upsert(connection, records)
+                    results = self._upsert(connection, records)
                 case _:
                     raise ValueError("Strategy must be insert, update or upsert")
+
+            connection.commit()
+            return results

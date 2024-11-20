@@ -1,15 +1,10 @@
-from dataclasses import Field
 from typing import Optional
 
-from pydantic import BaseModel
 import pymssql
 
-from .core import MSSqlServerManager, MSSqlServerManagerFactory
+from .manager import MSSqlServerManagerFactory
+from .model import RetrievedResults
 
-
-class RetrievedResults(BaseModel):
-    results: list[dict] = Field(default_factory=list)
-    error: Optional[str] = Field(None)
 
 class Retriever:
 
