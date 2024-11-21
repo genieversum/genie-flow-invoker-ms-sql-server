@@ -1,5 +1,6 @@
 from typing import Optional
 
+from loguru import logger
 import pymssql
 
 
@@ -19,16 +20,39 @@ class MSSqlServerManager:
         self._connection: Optional[pymssql.Connection] = None
 
     def __enter__(self):
-        self._connection = pymssql.connect(
+        if self._connection is not None:
+            logger.error("Entering a context manager that is already entered")
+            raise RuntimeError("Entering a context manager that is already entered")
+
+        logger.info(
+            "Creating connection to server {} with username {}",
             self._server,
-            self._username,
-            self._password,
-            self._database,
+            self._username
         )
+        try:
+            self._connection = pymssql.connect(
+                self._server,
+                self._username,
+                self._password,
+                self._database,
+            )
+        except Exception as e:
+            logger.exception(e)
+            raise
+
         return self._connection
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        self._connection.close()
+        logger.info(
+            "Closing connection to server {} with username {}",
+            self._server,
+            self._username,
+        )
+        try:
+            self._connection.close()
+        except Exception as e:
+            logger.exception(e)
+            raise
 
 
 class MSSqlServerManagerFactory:
@@ -51,4 +75,21 @@ class MSSqlServerManagerFactory:
             self._username,
             self._password,
             self._database,
+        )
+
+
+class MSSQLServerOperator:
+
+    def __init__(
+            self,
+            server: str,
+            username: str,
+            password: str,
+            database: str,
+    ):
+        self._manager_factory = MSSqlServerManagerFactory(
+            server,
+            username,
+            password,
+            database,
         )
