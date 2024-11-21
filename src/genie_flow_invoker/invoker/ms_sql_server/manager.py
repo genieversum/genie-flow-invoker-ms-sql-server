@@ -4,7 +4,7 @@ from loguru import logger
 import pymssql
 
 
-class MSSqlServerManager:
+class MSSQLServerManager:
 
     def __init__(
             self,
@@ -21,7 +21,7 @@ class MSSqlServerManager:
 
     def __enter__(self):
         if self._connection is not None:
-            logger.error("Entering a context manager that is already entered")
+            logger.critical("Entering a context manager that is already entered")
             raise RuntimeError("Entering a context manager that is already entered")
 
         logger.info(
@@ -55,7 +55,7 @@ class MSSqlServerManager:
             raise
 
 
-class MSSqlServerManagerFactory:
+class MSSQLServerManagerFactory:
 
     def __init__(
             self,
@@ -70,7 +70,7 @@ class MSSqlServerManagerFactory:
         self._database = database
 
     def create_manager(self):
-        return MSSqlServerManager(
+        return MSSQLServerManager(
             self._server,
             self._username,
             self._password,
@@ -87,7 +87,7 @@ class MSSQLServerOperator:
             password: str,
             database: str,
     ):
-        self._manager_factory = MSSqlServerManagerFactory(
+        self._manager_factory = MSSQLServerManagerFactory(
             server,
             username,
             password,
