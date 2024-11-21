@@ -27,8 +27,6 @@ dependencies=[
 ]
 dynamic = ["version"]
 
-[project.scripts]
-
 [project.optional-dependencies]
 test = [
     "pytest",

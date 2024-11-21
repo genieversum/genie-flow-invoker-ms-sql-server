@@ -68,22 +68,19 @@ class Storer(MSSQLServerOperator):
 
                 value_placeholders = ", ".join(["%s"] * len(columns))
 
-                q = (
-                    f"INSERT INTO {self._table} ({column_names}) "
-                    f"VALUES ({value_placeholders})"
-                )
-            try:
-                logger.debug("Inserting record using query {}", q)
-                cursor.execute(q, [record[column] for column in columns])
-            except pymssql.Error as e:
-                logger.warning("Failed to insert record, '{}'", str(e))
-                results.append(f"error {e.__class__.__name__}: {e.args}")
-            except pymssql.Warning as e:
-                logger.warning("Warning with inserting record, '{}'", str(e))
-                results.append(f"warning {e.__class__.__name__}: {e.args}")
-            else:
-                logger.debug("Inserted record")
-                results.append("inserted")
+                q = f"INSERT INTO {self._table} ({column_names}) VALUES ({value_placeholders});"
+                try:
+                    logger.debug("Inserting record using query {}", q)
+                    cursor.execute(q, [record[column] for column in columns])
+                except pymssql.Error as e:
+                    logger.warning("Failed to insert record, '{}'", str(e))
+                    results.append(f"error {e.__class__.__name__}: {e.args}")
+                except pymssql.Warning as e:
+                    logger.warning("Warning with inserting record, '{}'", str(e))
+                    results.append(f"warning {e.__class__.__name__}: {e.args}")
+                else:
+                    logger.debug("Inserted record")
+                    results.append("inserted")
 
         return results
 
@@ -253,7 +250,7 @@ class Storer(MSSQLServerOperator):
             )
             counter = collections.Counter(results)
             logger.info(
-                "Stored {} records into table {}, using strategy {}, with results: {}",
+                "Stored {} records into table {}, using strategy {}, with result counts: {}",
                 len(records),
                 self._table,
                 self._strategy,

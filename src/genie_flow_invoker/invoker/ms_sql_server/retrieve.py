@@ -32,6 +32,7 @@ class Retriever(MSSQLServerOperator):
             top,
         )
 
+        sort_order = ""
         if self._sort_order is not None and len(self._sort_order) > 0:
             order = [
                 f"{sort_col[1:]} DESC" if sort_col.startswith("-") else sort_col
