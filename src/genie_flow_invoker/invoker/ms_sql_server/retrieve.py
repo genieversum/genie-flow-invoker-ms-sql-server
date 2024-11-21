@@ -81,7 +81,6 @@ class Retriever(MSSQLServerOperator):
                         error=f"warning {e.__class__.__name__}: {e.args}",
                     )
                 else:
-                    logger
                     return RetrievedResults(
                         results=cursor.fetchall(),
                     )
