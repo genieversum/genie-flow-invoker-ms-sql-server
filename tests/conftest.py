@@ -1,5 +1,4 @@
 import json
-from collections import namedtuple
 from typing import Optional
 
 
@@ -25,10 +24,12 @@ class MockMSSQLConnection:
 class MockMSSQLCursor:
     def __init__(
             self,
-            results: dict[str, list] | dict[tuple[str, str], dict] = None,
+            results: dict[str, list] | dict[tuple[str, str], str] = None,
+            missing: dict[str, list] = None,
             exception: Optional[Exception] = None,
     ):
         self._results = results
+        self._missing = missing
         self._exception = exception
         self.rowcount = 0
         self.result = []
@@ -43,14 +44,24 @@ class MockMSSQLCursor:
         if self._exception is not None:
             raise self._exception
 
-        if sql in self._results:
-            self.result.extend(self._results[sql])
-            self.rowcount = len(self.result)
+        if self._results and sql in self._results:
+            results = self._results[sql]
+            self.result.extend(results)
+            self.rowcount = len(results)
+            return
 
         composite_key = (sql, json.dumps(args))
-        if composite_key in self._results:
-            self.result.append(self._results[composite_key])
-            self.rowcount = len(self.result)
+        if self._results and composite_key in self._results:
+            results = self._results[composite_key]
+            self.result.append(results)
+            self.rowcount = len(results)
+            return
+
+        if self._missing and sql in self._missing:
+            results = self._missing[sql]
+            self.result.extend(results)
+
+        self.rowcount = 0
 
     def fetchone(self):
         return self.result[0]

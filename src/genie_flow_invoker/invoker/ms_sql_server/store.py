@@ -117,9 +117,8 @@ class Storer(MSSQLServerOperator):
         :return: the string of WHERE filter
         """
         where = [
-            f"{col_name} = {quote_if_string(value)}"
-            for col_name, value in record.items()
-            if col_name in self._primary_key
+            f"{col_name} = {quote_if_string(record[col_name])}"
+            for col_name in self._primary_key
         ]
         return " AND ".join(where)
 
@@ -139,16 +138,27 @@ class Storer(MSSQLServerOperator):
         result = []
         with connection.cursor() as cursor:
             for record in records:
-                missing_columns = self._check_missing_primary_key_columns(record)
-                if len(missing_columns) > 0:
-                    logger.warning("Missing primary key columns '{}'", missing_columns)
-                    missing_columns_str = ", ".join(missing_columns)
-                    result.append(f"missing primary key columns: {missing_columns_str}")
+                assignments = self._compile_assignments(record)
+                if assignments == "":
+                    logger.warning("No fields to update")
+                    result.append("warning: no fields to update")
                     continue
 
-                assignments = self._compile_assignments(record)
-                where = self._compile_where(record)
-                q = f"UPDATE {self._table} SET {assignments} WHERE {where}"
+                try:
+                    where = self._compile_where(record)
+                except KeyError:
+                    missing_key_columns = ", ".join(
+                        [
+                            col_name
+                            for col_name in self._primary_key
+                            if col_name not in record.keys()
+                        ]
+                    )
+                    logger.warning("Missing primary key columns '{}'", missing_key_columns)
+                    result.append(f"warning: missing primary key columns: {missing_key_columns}")
+                    continue
+
+                q = f"UPDATE {self._table} SET {assignments} WHERE {where};"
 
                 try:
                     logger.debug("Updating record using query {}", q)
@@ -167,12 +177,12 @@ class Storer(MSSQLServerOperator):
                         cursor.rowcount,
                         where,
                     )
-                    result.append(f"updated {cursor.rowcount} records")
+                    result.append(f"warning: updated {cursor.rowcount} records")
                 elif cursor.rowcount == 1:
                     logger.debug("Updated single record using primary key {}", where)
                     result.append("updated")
                 else:
-                    logger.warning("Updated no records using primary key", cursor.rowcount, where)
+                    logger.warning("Updated no records using primary key {}", where)
                     result.append("missing")
 
         return result
