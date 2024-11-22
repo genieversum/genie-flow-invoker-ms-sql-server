@@ -26,7 +26,7 @@ class Querier(MSSQLServerOperator):
             md5(query.encode('utf-8'), usedforsecurity=False).hexdigest(),
         )
         with self._manager_factory.create_manager() as connection:
-            with connection.cursor() as cursor:
+            with connection.cursor(as_dict=True) as cursor:
                 try:
                     cursor.execute(query)
                 except pymssql.Error as e:
@@ -40,8 +40,8 @@ class Querier(MSSQLServerOperator):
                         results=cursor.fetchall() if cursor.rowcount > 0 else [],
                         error=f"warning {e.__class__.__name__}: {e.args}",
                     )
-                else:
-                    logger.info("Query succeeded and returned {} rows", cursor.rowcount)
-                    return RetrievedResults(
-                        results=cursor.fetchall() if cursor.rowcount > 0 else [],
-                    )
+
+                logger.info("Query succeeded and returned {} rows", cursor.rowcount)
+                return RetrievedResults(
+                    results=cursor.fetchall(),
+                )

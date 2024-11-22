@@ -1,5 +1,9 @@
 import json
+import os
 from typing import Optional
+
+import pymssql
+from pytest import fixture
 
 
 class MockMSSQLConnection:
@@ -68,3 +72,45 @@ class MockMSSQLCursor:
 
     def fetchall(self):
         return self.result
+
+
+@fixture(scope="session")
+def docker_compose_file():
+    return "resources/docker-compose.yaml"
+
+
+@fixture(scope="session")
+def docker_setup(docker_setup):
+    if "MS_SQL_SERVER" in os.environ:
+        return False
+    return docker_setup
+
+
+@fixture(scope="session")
+def sql_server_details(docker_services):
+    if "MS_SQL_SERVER" in os.environ:
+        return (
+            os.environ.get("MS_SQL_SERVER"),
+            os.environ.get("MS_SQL_SERVER_USERNAME"),
+            os.environ.get("MS_SQL_SERVER_PASSWORD"),
+            os.environ.get("MS_SQL_SERVER_DATABASE"),
+        )
+
+    server, username, password, database = "localhost", "sa", "AapNootMies123!", "tempdb"
+
+    def sql_server_is_responsive():
+        try:
+            connection = pymssql.connect(server, username, password, database)
+        except pymssql.Error:
+            return False
+
+        connection.close()
+        return True
+
+    docker_services.wait_until_responsive(
+        timeout=90.0,
+        pause=0.1,
+        check=sql_server_is_responsive
+    )
+
+    return server, username, password, database
