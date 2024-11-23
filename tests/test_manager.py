@@ -2,7 +2,7 @@ import pymssql.exceptions
 import pytest
 
 from genie_flow_invoker.invoker.ms_sql_server.manager import MSSQLServerManagerFactory
-from tests.conftest import MockMSSQLConnection, MockMSSQLCursor
+from conftest import MockMSSQLConnection
 
 
 def test_connection_fails(monkeypatch):
