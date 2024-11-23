@@ -1,5 +1,6 @@
 import json
 import os
+import time
 from typing import Optional
 
 import pymssql
@@ -88,15 +89,6 @@ def docker_setup(docker_setup):
 
 @fixture(scope="session")
 def sql_server_details(docker_services):
-    if "MS_SQL_SERVER" in os.environ:
-        return (
-            os.environ.get("MS_SQL_SERVER"),
-            os.environ.get("MS_SQL_SERVER_USERNAME"),
-            os.environ.get("MS_SQL_SERVER_PASSWORD"),
-            os.environ.get("MS_SQL_SERVER_DATABASE"),
-        )
-
-    server, username, password, database = "localhost", "sa", "AapNootMies123!", "tempdb"
 
     def sql_server_is_responsive():
         try:
@@ -107,10 +99,27 @@ def sql_server_details(docker_services):
         connection.close()
         return True
 
-    docker_services.wait_until_responsive(
-        timeout=90.0,
-        pause=0.1,
-        check=sql_server_is_responsive
-    )
+    if "MS_SQL_SERVER" in os.environ:
+        server, username, password, database = (
+            os.environ.get("MS_SQL_SERVER"),
+            os.environ.get("MS_SQL_SERVER_USERNAME"),
+            os.environ.get("MS_SQL_SERVER_PASSWORD"),
+            os.environ.get("MS_SQL_SERVER_DATABASE"),
+        )
+        for _ in range(900):
+            if sql_server_is_responsive():
+                break
+            time.sleep(0.1)
+        print("FAILED TO CONNECT TO SQL SERVER SERVICE")
+        return None
 
-    return server, username, password, database
+    else:
+        server, username, password, database = "localhost", "sa", "AapNootMies123!", "tempdb"
+
+        docker_services.wait_until_responsive(
+            timeout=90.0,
+            pause=0.1,
+            check=sql_server_is_responsive
+        )
+
+        return server, username, password, database
