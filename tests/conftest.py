@@ -4,6 +4,7 @@ import time
 from typing import Optional
 
 import pymssql
+from loguru import logger
 from pytest import fixture
 
 
@@ -93,7 +94,8 @@ def sql_server_details(docker_services):
     def sql_server_is_responsive():
         try:
             connection = pymssql.connect(server, username, password, database)
-        except pymssql.Error:
+        except pymssql.Error as e:
+            logger.warning("exception reaching SQL Server: {}", str(e))
             return False
 
         connection.close()
@@ -111,7 +113,7 @@ def sql_server_details(docker_services):
                 return server, username, password, database
             time.sleep(0.1)
 
-        print("FAILED TO CONNECT TO SQL SERVER SERVICE")
+        logger.critical("failed to reach SQL Server in time -- giving up")
         return None
 
     else:
