@@ -108,8 +108,9 @@ def sql_server_details(docker_services):
         )
         for _ in range(900):
             if sql_server_is_responsive():
-                break
+                return server, username, password, database
             time.sleep(0.1)
+
         print("FAILED TO CONNECT TO SQL SERVER SERVICE")
         return None
 
