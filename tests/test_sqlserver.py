@@ -1,9 +1,17 @@
+import os
+
+import pytest
 from pytest import fixture
 import pymssql
 
 from genie_flow_invoker.invoker.ms_sql_server.query import Querier
 from genie_flow_invoker.invoker.ms_sql_server.retrieve import Retriever
 from genie_flow_invoker.invoker.ms_sql_server.store import Storer
+
+
+if os.environ.get("SKIP_SQL_SERVER_TESTS") == "true":
+    # We seem to have an issue with running these tests on the Gitlab Runner
+    pytest.skip("Skipping SQLServer tests", allow_module_level=True)
 
 
 @fixture(scope="function")
