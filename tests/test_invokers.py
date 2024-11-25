@@ -1,6 +1,6 @@
 from genie_flow_invoker.invoker.ms_sql_server import (
     MSSQLServerRetrieveInvoker,
-    MSSQLServerStoreInvoker,
+    MSSQLServerStoreInvoker, MSSWLServerQueryInvoker,
 )
 
 
@@ -91,3 +91,19 @@ def test_store_invoker_mix(monkeypatch):
     assert storer.base_config["table"] == "set-table"
     assert storer.base_config["strategy"] == "upsert"
     assert storer.base_config["primary_key"] == ["aap", "noot"]
+
+
+def test_query_invoker_env_vars(monkeypatch):
+    monkeypatch.setenv("MS_SQL_SERVER", "patched-localhost")
+    monkeypatch.setenv("MS_SQL_SERVER_USERNAME", "patched-username")
+    monkeypatch.setenv("MS_SQL_SERVER_PASSWORD", "patched-password")
+    monkeypatch.setenv("MS_SQL_SERVER_DATABASE", "patched-database")
+
+    querier = MSSWLServerQueryInvoker.from_config(
+        dict()
+    )
+
+    assert querier.base_config["server"] == "patched-localhost"
+    assert querier.base_config["username"] == "patched-username"
+    assert querier.base_config["password"] == "patched-password"
+    assert querier.base_config["database"] == "patched-database"
