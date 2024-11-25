@@ -67,7 +67,7 @@ def test_store_update(monkeypatch):
             },
             missing={
                 "UPDATE tesy SET mies = 20 WHERE aap = 'wim';": ["missing"],
-            }
+            },
         )
         return MockMSSQLConnection(cursor)
 
@@ -82,9 +82,10 @@ def test_store_update(monkeypatch):
         "update",
         ["aap"],
     )
-    result = storer.store([dict(aap='noot', mies=10), dict(aap='wim', mies=20)])
+    result = storer.store([dict(aap="noot", mies=10), dict(aap="wim", mies=20)])
 
     assert result == ["updated", "missing"]
+
 
 def test_store_update_missing_keys(monkeypatch):
 
@@ -129,7 +130,7 @@ def test_store_update_multi(monkeypatch):
         "update",
         primary_key=["aap"],
     )
-    result = storer.store([dict(aap='noot', mies=10)])
+    result = storer.store([dict(aap="noot", mies=10)])
 
     assert result == ["warning: updated 2 records"]
 
@@ -142,8 +143,8 @@ def test_store_upsert(monkeypatch):
                 "UPDATE tesy SET mies = 10 WHERE aap = 'noot';": ["updated"],
                 (
                     "INSERT INTO tesy (aap, mies) VALUES (%s, %s);",
-                    json.dumps([("wim", 20)])
-                ): ["inserted"]
+                    json.dumps([("wim", 20)]),
+                ): ["inserted"],
             }
         )
         return MockMSSQLConnection(cursor)
@@ -159,6 +160,6 @@ def test_store_upsert(monkeypatch):
         "upsert",
         primary_key=["aap"],
     )
-    result = storer.store([dict(aap='noot', mies=10), dict(aap='wim', mies=20)])
+    result = storer.store([dict(aap="noot", mies=10), dict(aap="wim", mies=20)])
 
     assert result == ["updated", "inserted"]

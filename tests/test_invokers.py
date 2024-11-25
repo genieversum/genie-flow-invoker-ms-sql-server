@@ -1,6 +1,7 @@
 from genie_flow_invoker.invoker.ms_sql_server import (
     MSSQLServerRetrieveInvoker,
-    MSSQLServerStoreInvoker, MSSWLServerQueryInvoker,
+    MSSQLServerStoreInvoker,
+    MSSWLServerQueryInvoker,
 )
 
 
@@ -12,9 +13,7 @@ def test_retrieve_invoker_env_vars(monkeypatch):
     monkeypatch.setenv("MS_SQL_SERVER_DATABASE", "patched-database")
     monkeypatch.setenv("MS_SQL_SERVER_TABLE", "patched-table")
 
-    retriever = MSSQLServerRetrieveInvoker.from_config(
-        dict()
-    )
+    retriever = MSSQLServerRetrieveInvoker.from_config(dict())
 
     assert retriever.base_config["server"] == "patched-localhost"
     assert retriever.base_config["username"] == "patched-username"
@@ -32,11 +31,7 @@ def test_retrieve_invoker_mix(monkeypatch):
     monkeypatch.setenv("MS_SQL_SERVER_DATABASE", "patched-database")
 
     retriever = MSSQLServerRetrieveInvoker.from_config(
-        dict(
-            table="set-table",
-            top=25,
-            sort_order=["-aap", "noot"]
-        )
+        dict(table="set-table", top=25, sort_order=["-aap", "noot"])
     )
 
     assert retriever.base_config["server"] == "patched-localhost"
@@ -59,9 +54,7 @@ def test_store_invoker_env_vars(monkeypatch):
     monkeypatch.setenv("MS_SQL_SERVER_DATABASE", "patched-database")
     monkeypatch.setenv("MS_SQL_SERVER_TABLE", "patched-table")
 
-    storer = MSSQLServerStoreInvoker.from_config(
-        dict()
-    )
+    storer = MSSQLServerStoreInvoker.from_config(dict())
 
     assert storer.base_config["server"] == "patched-localhost"
     assert storer.base_config["username"] == "patched-username"
@@ -99,9 +92,7 @@ def test_query_invoker_env_vars(monkeypatch):
     monkeypatch.setenv("MS_SQL_SERVER_PASSWORD", "patched-password")
     monkeypatch.setenv("MS_SQL_SERVER_DATABASE", "patched-database")
 
-    querier = MSSWLServerQueryInvoker.from_config(
-        dict()
-    )
+    querier = MSSWLServerQueryInvoker.from_config(dict())
 
     assert querier.base_config["server"] == "patched-localhost"
     assert querier.base_config["username"] == "patched-username"

@@ -9,7 +9,7 @@ from pytest import fixture
 
 
 class MockMSSQLConnection:
-    def __init__(self, cursor = None, exception: Optional[Exception] = None):
+    def __init__(self, cursor=None, exception: Optional[Exception] = None):
         self._cursor = cursor
         self._exception = exception
         self.open = exception is None
@@ -29,10 +29,10 @@ class MockMSSQLConnection:
 
 class MockMSSQLCursor:
     def __init__(
-            self,
-            results: dict[str, list] | dict[tuple[str, str], str] = None,
-            missing: dict[str, list] = None,
-            exception: Optional[Exception] = None,
+        self,
+        results: dict[str, list] | dict[tuple[str, str], str] = None,
+        missing: dict[str, list] = None,
+        exception: Optional[Exception] = None,
     ):
         self._results = results
         self._missing = missing
@@ -117,12 +117,15 @@ def sql_server_details(docker_services):
         return None
 
     else:
-        server, username, password, database = "localhost", "sa", "AapNootMies123!", "tempdb"
+        server, username, password, database = (
+            "localhost",
+            "sa",
+            "AapNootMies123!",
+            "tempdb",
+        )
 
         docker_services.wait_until_responsive(
-            timeout=90.0,
-            pause=0.1,
-            check=sql_server_is_responsive
+            timeout=90.0, pause=0.1, check=sql_server_is_responsive
         )
 
         return server, username, password, database

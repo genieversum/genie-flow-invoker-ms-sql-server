@@ -29,11 +29,7 @@ def test_syntax_error(monkeypatch):
 def test_no_results(monkeypatch):
 
     def connect(*args, **kwargs):
-        cursor = MockMSSQLCursor(
-            results={
-                "SELECT * FROM tesy;": []
-            }
-        )
+        cursor = MockMSSQLCursor(results={"SELECT * FROM tesy;": []})
         return MockMSSQLConnection(cursor=cursor)
 
     monkeypatch.setattr(pymssql, "connect", connect)
@@ -54,9 +50,7 @@ def test_query(monkeypatch):
 
     def connect(*args, **kwargs):
         cursor = MockMSSQLCursor(
-            results={
-                "SELECT * FROM tesy;": [dict(aap=10, noot=20)]
-            }
+            results={"SELECT * FROM tesy;": [dict(aap=10, noot=20)]}
         )
         return MockMSSQLConnection(cursor=cursor)
 
@@ -77,11 +71,10 @@ def test_query(monkeypatch):
 def test_insert(monkeypatch):
     def connect(*args, **kwargs):
         cursor = MockMSSQLCursor(
-            results={
-                "INSERT INTO tesy (aap, noot) VALUES (10, 20);": []
-            }
+            results={"INSERT INTO tesy (aap, noot) VALUES (10, 20);": []}
         )
         return MockMSSQLConnection(cursor=cursor)
+
     monkeypatch.setattr(pymssql, "connect", connect)
 
     querier = Querier(
