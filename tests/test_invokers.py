@@ -6,7 +6,6 @@ from genie_flow_invoker.invoker.ms_sql_server import (
 
 
 def test_retrieve_invoker_env_vars(monkeypatch):
-
     monkeypatch.setenv("MS_SQL_SERVER", "patched-localhost")
     monkeypatch.setenv("MS_SQL_SERVER_USERNAME", "patched-username")
     monkeypatch.setenv("MS_SQL_SERVER_PASSWORD", "patched-password")

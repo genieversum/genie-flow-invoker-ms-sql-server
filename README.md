@@ -3,29 +3,61 @@
 This invoker package includes interfaces to Microsoft SQL Server.
 
 ## Install
-
+Simply `pip install genie-flow-invoker-ms-sql-server` will install this set of invokers. In
+the file `requirements.txt` of your agent, just add this package as requirement.
 
 ## Server Configuration
 Configuring these invokers involves specifying the server name, username and password. Since
 these invokers use `pymssql` to interface with the MS SQL Server, information about the
 database connection can be [found here](https://pymssql.readthedocs.io/en/stable/pymssql_examples.html#basic-features-strict-db-api-compliance)
 
+These can be configured in the `meta.yaml` file that is stored in the template directory, 
+but these parameters also have an environment variable, as follows:
 
-## Limiting return values
+* MS_SQL_SERVER: server
+* MS_SQL_SERVER_USERNAME: username
+* MS_SQL_SERVER_PASSWORD: password
+* MS_SQL_SERVER_DATABASE: database
+* MS_SQL_SERVER_TABLE: table
+
 To prevent these invokers from flooding the system, it is important to limit the number of
 records that are returned. We need to put an absolute cap on the total number of records 
 returned.
 
-### Absolute number of rows
+> BEWARE: retrieving all data from a very large table will break your agent - it will run
+> out of memory.
+
+## Retrieve from table - `MSSQLServerRetrieveInvoker`
+This invoker retrieves records from an existing table.
+
 By specifying the attribute `top`, only the specified number of records will be returned.
 A default can be specified with the configuration of the invoker.
 
 If no `top` has been specified, all records will be returned
 
-> BEWARE: retrieving all data from a very large table will break your agent - it will run
-> out of memory.
+An optional sort order can be given, where the fields to sort by (ascending or descending)
+can be specified.
 
-## Return values
+`sort_order`
+: The order in which records should be returned is specified by a list of column names.
+Columns should be stated in decreasing level of precedence. By default, the columns are
+ordered in Ascending order. Ordering in Descending order can be achieved by prepending
+the column name with a `-` sign.
+
+### Override
+The values stored in `meta.yaml` form the base configuration. Any of these configuration
+values can be overriden by specifying them in the `content` of the invocation. For example,
+if you want to make the `top` parameter dependent of user content, then you can provide
+content as follows:
+
+```json
+{
+  "top": 12
+}
+```
+which will override any value that may be configured in the `meta.yaml` file.
+
+### Return values
 Records are returned as JSON objects with a key for every column and their accompanying value.
 
 Return value would look like:
@@ -47,19 +79,7 @@ Return value would look like:
 
 Here we have just one list of two records, each with the same columns but different values. 
 
-## Retrieve from table
-This invoker retrieves records from an existing table.
-
-An optional sort order can be given, where the fields to sort by (ascending or descending)
-can be specified.
-
-`sort_order`
-: The order in which records should be returned is specified by a list of column names.
-Columns should be stated in decreasing level of precedence. By default, the columns are
-ordered in Ascending order. Ordering in Descending order can be achieved by prepending
-the column name with a `-` sign.
-
-## Store into table
+## Store into table - `MSSQLServerStoreInvoker`
 This invoker will store values into a table. The data expected is either a simple dictionary
 stating all (required) columns and their value, or a list of such objects.
 
@@ -107,7 +127,10 @@ The following results can be returned for the different strategies:
 | update   | *       | *       |       |             |
 | upsert   | *       |         | *     |             |
 
-## Run SQL Query
+## Run SQL Query -- `MSSQLServerQueryInvoker`
 For generic SQL queries, this invoker will pass what-ever query is sent to it, to the SQL
 Server. Results are sent back to the client, using the same pagination logic as specified
 above.
+
+The `content` passed to this invoker is passed as SQL Query to the server. The object
+returned is the same as what gets returned from the `MSSQLServerRetrieveInvoker`.

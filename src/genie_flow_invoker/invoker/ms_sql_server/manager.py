@@ -1,3 +1,4 @@
+from abc import ABC
 from typing import Optional
 
 from loguru import logger
@@ -5,6 +6,10 @@ import pymssql
 
 
 class MSSQLServerManager:
+    """
+    A connection creator that takes server, username, password and database name and serves
+    as a context manager for connections to MS SQL Server.
+    """
 
     def __init__(
             self,
@@ -56,6 +61,9 @@ class MSSQLServerManager:
 
 
 class MSSQLServerManagerFactory:
+    """
+    A factory for `MSSQLServerManager`s
+    """
 
     def __init__(
             self,
@@ -78,7 +86,10 @@ class MSSQLServerManagerFactory:
         )
 
 
-class MSSQLServerOperator:
+class MSSQLServerOperator(ABC):
+    """
+    An abstract class for MS SQL Server operators.
+    """
 
     def __init__(
             self,
