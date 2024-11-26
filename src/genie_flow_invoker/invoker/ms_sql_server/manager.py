@@ -18,6 +18,15 @@ class MSSQLServerManager:
             password: str,
             database: str,
     ):
+        """
+        A connection creator that takes server, username, password and database name and serves
+        as a context manager for connections to MS SQL Server.
+
+        :param server: the host name of the server to connect to
+        :param username: the username to use
+        :param password: the password to use
+        :param database: the database to connect to
+        """
         self._server = server
         self._username = username
         self._password = password
@@ -72,12 +81,26 @@ class MSSQLServerManagerFactory:
             password: str,
             database: str,
     ):
+        """
+        Retain the base parameters required to create an MS SQL Server manager.
+
+        :param server: the host name of the server to connect to
+        :param username: the username to use
+        :param password: the password to use
+        :param database: the database to connect to
+        """
         self._server = server
         self._username = username
         self._password = password
         self._database = database
 
-    def create_manager(self):
+    def create_manager(self) -> MSSQLServerManager:
+        """
+        Creates a new MS SQL Server manager instance with the persisted parameters from
+        this factory.
+
+        :return: a new instance of an `MSSQLServerManager`
+        """
         return MSSQLServerManager(
             self._server,
             self._username,
@@ -88,7 +111,10 @@ class MSSQLServerManagerFactory:
 
 class MSSQLServerOperator(ABC):
     """
-    An abstract class for MS SQL Server operators.
+    An abstract class for MS SQL Server operators. Takes care of storing the base
+    properties required to connect to the database server.
+
+    Creates a manager factory.
     """
 
     def __init__(
@@ -98,6 +124,16 @@ class MSSQLServerOperator(ABC):
             password: str,
             database: str,
     ):
+        """
+        All MS SQL Server operators will require an MS SQL Server connection. These are
+        managed by a `MSSQLServerManager` that can be created by an instance of a
+        `MSSQLServerManagerFactory`. This init function creates this factory.
+
+        :param server: the host name of the server to connect to
+        :param username: the username to connect with
+        :param password: the password to connect with
+        :param database: the database to connect to
+        """
         self._manager_factory = MSSQLServerManagerFactory(
             server,
             username,

@@ -29,6 +29,20 @@ class Storer(MSSQLServerOperator):
             strategy: StoreStrategyType = "insert",
             primary_key: list[str] = None,
     ):
+        """
+        A Storer is an MS SQL Server operator that stores records in a table. Depending on the
+        strategy chose, it "insert"s, "update"s or "upsert"s new records. The output is a
+        list of results. These can be "inserted", "updated" or a warning or error, followed by
+        the message sent from the server.
+
+        :param server: the hostname of the server
+        :param username: the username to login to the server
+        :param password: the password to login to the server
+        :param database: the database to use when logged in
+        :param table: the table to store into
+        :param strategy: the strategy to use ("insert", "update", "upsert")
+        :param primary_key: the primary key columns that define a unique record
+        """
         if strategy != "insert" and (primary_key is None or len(primary_key) == 0):
             logger.error(
                 "Cannot store using strategy {} when no primary_key is provided",
