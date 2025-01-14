@@ -18,6 +18,15 @@ class AbstractMSSQLServerInvoker(GenieInvoker, ABC):
             password: str,
             database: str,
     ):
+        """
+        An abstract base class to store basic properties used in all subsequent MS SQL invokers.
+
+        :param server: the host name of the server
+        :param username: the username to use for login
+        :param password: the password to use for login
+        :param database: the database to use
+        """
+
         self.base_config = dict(
             server=server,
             username=username,
@@ -27,6 +36,19 @@ class AbstractMSSQLServerInvoker(GenieInvoker, ABC):
 
     @classmethod
     def _get_operator_config(cls, config: dict) -> dict:
+        """
+        Creates a new instance with the relevant parameters. All parameters are read from
+        the configuration. The following parameters are also read from environment variables,
+        where the environment variable takes precedence.
+
+        - server MS_SQL_SERVER
+        - username MS_SQL_SERVER_USERNAME
+        - password MS_SQL_SERVER_PASSWORD
+        - database MS_SQL_SERVER_DATABASE
+
+        :param config: the configuration dictionary
+        :return: a new instance with the relevant parameters
+        """
         return dict(
             server=get_config_value(
                 config,
@@ -55,6 +77,16 @@ class AbstractMSSQLServerInvoker(GenieInvoker, ABC):
         )
 
     def compile_config(self, content: str) -> dict:
+        """
+        Compiles the ultimate configuration into a dictionary. Precedence of configuration
+        parameters is as follows:
+        1. any parameter specified in the content passed to the invoker
+        2. any parameter that is specified through an environment variable
+        3. any parameter that is specified in the `meta.yaml` file
+
+        :param content: the content that is passed to the invoker
+        :return: a dictionary with the ultimate valued for the relevant parameters
+        """
         try:
             override_config = json.loads(content)
         except json.decoder.JSONDecodeError:
@@ -75,6 +107,16 @@ class AbstractMSSQLServerWithTableInvoker(AbstractMSSQLServerInvoker, ABC):
             database: str,
             table: str,
     ):
+        """
+        An abstract base class to store basic properties used in all subsequent MS SQL invokers
+        that refer to a table.
+
+        :param server: the host name of the server
+        :param username: the username to use for login
+        :param password: the password to use for login
+        :param database: the database to use
+        :param table: the name of the table to retrieve data from
+        """
         super().__init__(server, username, password, database)
         self.base_config["table"] = table
 
@@ -103,8 +145,9 @@ class MSSQLServerRetrieveInvoker(AbstractMSSQLServerWithTableInvoker):
             sort_order: Optional[list[str]] = None,
     ):
         """
-        Creates a new instance with the relevant parameters. If `top` is specified,
-        a maximum of `top` records will be returned.
+        Invoker for retrieving data from an MSSQL server table.
+
+        If `top` is specified, a maximum of `top` records will be returned.
 
         If `sort_order` is specified, the retrieved records will be sorted. That parameter
         should be a list of column names, in descending order of precedence. Putting a minus
@@ -170,12 +213,11 @@ class MSSQLServerStoreInvoker(AbstractMSSQLServerWithTableInvoker):
             primary_key: list[str] = None,
     ):
         """
-        Creates a new instance with the relevant parameters. All parameters are read from the
-        configuration.
+        An Invoker that can store data into a table, using different strategies.
 
-        Specifying the storage strategy in "insert" (the default), "update" or "upsert". The
+        Specifying the storage strategy as "insert" (the default), "update" or "upsert". The
         first just adds the records, the second one updates existing records, the third one
-        updates existing records and adds records when the do not yet exist.
+        updates existing records but adds records when they do not yet exist.
 
         For the "update" and "upsert" strategies to work, a primary key must be provided.
 
@@ -197,7 +239,9 @@ class MSSQLServerStoreInvoker(AbstractMSSQLServerWithTableInvoker):
     def from_config(cls, config: dict):
         """
         Creates a new instance with the relevant parameters. All parameters are read from the
-        configuration. The following parameters are also used from environment variables:
+        configuration. The following parameters will also be read from environment variables,
+        where the value specified in the environment variable takes precedence.
+
         - server MS_SQL_SERVER
         - username MS_SQL_SERVER_USERNAME
         - password MS_SQL_SERVER_PASSWORD
@@ -244,7 +288,9 @@ class MSSWLServerQueryInvoker(AbstractMSSQLServerInvoker):
     def from_config(cls, config: dict):
         """
         Creates a new instance with the relevant parameters. All parameters are read from
-        the configuration. The following parameters are also used from environment variables:
+        the configuration. The following parameters are also read from environment variables,
+        where the environment variable takes precedence.
+
         - server MS_SQL_SERVER
         - username MS_SQL_SERVER_USERNAME
         - password MS_SQL_SERVER_PASSWORD

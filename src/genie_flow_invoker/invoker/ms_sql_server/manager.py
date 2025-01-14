@@ -6,10 +6,6 @@ import pymssql
 
 
 class MSSQLServerManager:
-    """
-    A connection creator that takes server, username, password and database name and serves
-    as a context manager for connections to MS SQL Server.
-    """
 
     def __init__(
             self,
@@ -110,12 +106,6 @@ class MSSQLServerManagerFactory:
 
 
 class MSSQLServerOperator(ABC):
-    """
-    An abstract class for MS SQL Server operators. Takes care of storing the base
-    properties required to connect to the database server.
-
-    Creates a manager factory.
-    """
 
     def __init__(
             self,
@@ -125,9 +115,10 @@ class MSSQLServerOperator(ABC):
             database: str,
     ):
         """
-        All MS SQL Server operators will require an MS SQL Server connection. These are
-        managed by a `MSSQLServerManager` that can be created by an instance of a
-        `MSSQLServerManagerFactory`. This init function creates this factory.
+        An abstract base class for MS SQL Server operators. Stores the base
+        properties required to connect to the database server.
+
+        Creates a manager factory able to create `MSSQLServerManager`s.
 
         :param server: the host name of the server to connect to
         :param username: the username to connect with
