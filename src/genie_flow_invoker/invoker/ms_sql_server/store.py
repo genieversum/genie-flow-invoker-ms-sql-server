@@ -12,6 +12,13 @@ IndexedRecord = namedtuple("IndexedRecord", ["index", "record"])
 
 
 def quote_if_string(value: Any) -> Any:
+    """
+    Strings in SQL command needs to be quoted. This function will quote the passed value
+    if it is a string.
+
+    :param value: the value to (potentially) quote
+    :return: the value as it can be used in a SQL command
+    """
     if isinstance(value, str):
         return f"'{value}'"
     return value

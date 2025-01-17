@@ -282,7 +282,7 @@ class MSSQLServerStoreInvoker(AbstractMSSQLServerWithTableInvoker):
         return json.dumps(result)
 
 
-class MSSWLServerQueryInvoker(AbstractMSSQLServerInvoker):
+class MSSQLServerQueryInvoker(AbstractMSSQLServerInvoker):
 
     @classmethod
     def from_config(cls, config: dict):
