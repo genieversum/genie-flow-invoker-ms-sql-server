@@ -1,3 +1,4 @@
+from abc import ABC
 from typing import Optional
 
 from loguru import logger
@@ -13,6 +14,15 @@ class MSSQLServerManager:
             password: str,
             database: str,
     ):
+        """
+        A connection creator that takes server, username, password and database name and serves
+        as a context manager for connections to MS SQL Server.
+
+        :param server: the host name of the server to connect to
+        :param username: the username to use
+        :param password: the password to use
+        :param database: the database to connect to
+        """
         self._server = server
         self._username = username
         self._password = password
@@ -56,6 +66,9 @@ class MSSQLServerManager:
 
 
 class MSSQLServerManagerFactory:
+    """
+    A factory for `MSSQLServerManager`s
+    """
 
     def __init__(
             self,
@@ -64,12 +77,26 @@ class MSSQLServerManagerFactory:
             password: str,
             database: str,
     ):
+        """
+        Retain the base parameters required to create an MS SQL Server manager.
+
+        :param server: the host name of the server to connect to
+        :param username: the username to use
+        :param password: the password to use
+        :param database: the database to connect to
+        """
         self._server = server
         self._username = username
         self._password = password
         self._database = database
 
-    def create_manager(self):
+    def create_manager(self) -> MSSQLServerManager:
+        """
+        Creates a new MS SQL Server manager instance with the persisted parameters from
+        this factory.
+
+        :return: a new instance of an `MSSQLServerManager`
+        """
         return MSSQLServerManager(
             self._server,
             self._username,
@@ -78,7 +105,7 @@ class MSSQLServerManagerFactory:
         )
 
 
-class MSSQLServerOperator:
+class MSSQLServerOperator(ABC):
 
     def __init__(
             self,
@@ -87,6 +114,17 @@ class MSSQLServerOperator:
             password: str,
             database: str,
     ):
+        """
+        An abstract base class for MS SQL Server operators. Stores the base
+        properties required to connect to the database server.
+
+        Creates a manager factory able to create `MSSQLServerManager`s.
+
+        :param server: the host name of the server to connect to
+        :param username: the username to connect with
+        :param password: the password to connect with
+        :param database: the database to connect to
+        """
         self._manager_factory = MSSQLServerManagerFactory(
             server,
             username,
